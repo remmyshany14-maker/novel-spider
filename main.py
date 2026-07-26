@@ -1,94 +1,26 @@
-import requests
-from bs4 import BeautifulSoup
-from urllib.parse import urljoin
+from playwright.sync_api import sync_playwright
 
 
-BOOK_URL = "https://www.biquge.tw/book/9665401/"
-
-HEADERS = {
-    "User-Agent": "Mozilla/5.0"
-}
+url = "https://www.biquge.tw/book/9665401/"
 
 
-def get_html(url):
-    r = requests.get(
+with sync_playwright() as p:
+
+    browser = p.chromium.launch(
+        headless=True
+    )
+
+    page = browser.new_page()
+
+    page.goto(
         url,
-        headers=HEADERS,
-        timeout=10
+        wait_until="networkidle"
     )
 
-    r.encoding = "utf-8"
+    print("网页标题：")
+    print(page.title())
 
-    return r.text
+    print("网页内容前500字：")
+    print(page.content()[:500])
 
-
-
-def get_chapters():
-
-    html = get_html(BOOK_URL)
-
-    soup = BeautifulSoup(
-        html,
-        "html.parser"
-    )
-
-
-    chapters = []
-
-
-    for a in soup.find_all("a"):
-
-        href = a.get("href")
-
-        title = a.get("title")
-
-
-        if href and title:
-
-            if "第" in title:
-
-                href = urljoin(
-                    BOOK_URL,
-                    href
-                )
-
-                chapters.append(
-                    (
-                        title,
-                        href
-                    )
-                )
-
-
-    return chapters
-
-
-
-if __name__ == "__main__":
-
-    html = get_html(BOOK_URL)
-
-    print(html[:1000])
-
-
-    chapters = get_chapters()
-
-
-    print(
-        "发现章节:",
-        len(chapters)
-    )
-
-
-    print(chapters[:3])
-
-
-    print(
-        "发现章节:",
-        len(chapters)
-    )
-
-
-    print(
-        chapters[:3]
-    )
+    browser.close()
