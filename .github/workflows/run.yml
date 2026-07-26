@@ -20,6 +20,10 @@ jobs:
       run: |
         pip install -r requirements.txt
 
+    - name: 安装浏览器
+      run: |
+        playwright install chromium
+
     - name: 运行程序
       run: |
         python main.py
