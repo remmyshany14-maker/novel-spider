@@ -66,7 +66,21 @@ def get_chapters():
 
 if __name__ == "__main__":
 
+    html = get_html(BOOK_URL)
+
+    print(html[:1000])
+
+
     chapters = get_chapters()
+
+
+    print(
+        "发现章节:",
+        len(chapters)
+    )
+
+
+    print(chapters[:3])
 
 
     print(
